@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business Card Generator — Qodora</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><circle cx="8" cy="11" r="2.2"/><path d="M4.8 17c.7-1.7 1.9-2.5 3.2-2.5S10.5 15.3 11.2 17M14 9.5h5M14 13h5"/></svg>
+    </div>
+    <div>
+      <h1>Business Card <span>Generator</span></h1>
+      <p>Create Your Professional Digital Business Card</p>
+    </div>
+  </div>
+  <div class="top-badge">1050 × 600 · 300 DPI · QR vCard</div>
+</header>
+
+<main class="layout">
+  <section class="preview-col">
+    <div class="panel preview-panel">
+      <div class="panel-head"><h2>Live Preview</h2><span id="previewMeta">Classic · Gold</span></div>
+      <div id="cardPreview" class="card theme-gold layout-classic">
+        <div class="card-glow"></div>
+        <img id="pvLogo" class="pv-logo" alt="" hidden>
+        <div class="pv-photo"><img id="pvPhoto" alt="" hidden><span id="pvInitials">SR</span></div>
+        <div class="pv-info">
+          <h3 id="pvName">{{ defaults.name }}</h3>
+          <p id="pvTitle" class="pv-title">{{ defaults.title }}</p>
+          <div class="pv-line"></div>
+          <p id="pvCompany" class="pv-company">{{ defaults.company }}</p>
+          <ul class="pv-contacts">
+            <li data-row="phone"><i>☎</i><span>{{ defaults.phone }}</span></li>
+            <li data-row="email"><i>✉</i><span>{{ defaults.email }}</span></li>
+            <li data-row="website"><i>⌂</i><span>{{ defaults.website }}</span></li>
+            <li data-row="address"><i>⌖</i><span>{{ defaults.address }}</span></li>
+          </ul>
+          <p id="pvTagline" class="pv-tagline">{{ defaults.tagline }}</p>
+          <div class="pv-socials" id="pvSocials"><b>in</b><b>GH</b><b>X</b></div>
+        </div>
+        <div class="pv-qr" title="QR vCard is added to the generated card">
+          <svg viewBox="0 0 40 40"><rect width="40" height="40" rx="4" fill="#fff"/><path d="M5 5h11v11H5zM24 5h11v11H24zM5 24h11v11H5z" fill="#0a1222"/><path d="M8.5 8.5h4v4h-4zM27.5 8.5h4v4h-4zM8.5 27.5h4v4h-4z" fill="#fff"/><path d="M21 21h5v5h-5zM29 27h6v8h-6zM21 30h4v5h-4z" fill="#0a1222"/></svg>
+          <small>Scan me</small>
+        </div>
+      </div>
+      <p class="hint">Preview updates as you type. The downloaded PNG/PDF is rendered server-side at print quality with a real QR vCard.</p>
+      <div class="download-row">
+        <a id="downloadPng" class="btn btn-ghost disabled" href="#" download>⬇ Download PNG</a>
+        <a id="downloadPdf" class="btn btn-ghost disabled" href="#" download>⬇ Download PDF</a>
+      </div>
+    </div>
+
+    <div class="panel recent-panel">
+      <div class="panel-head"><h2>◷ Recent Cards</h2><button type="button" id="viewAll" class="link-btn">View All →</button></div>
+      <div id="recentList" class="recent-list">
+        {% for card in recent %}
+        <article class="recent-item" data-id="{{ card.id }}">
+          <img src="{{ card.thumb }}" alt="{{ card.name }} card">
+          <div class="recent-meta">
+            <strong>{{ card.name }}</strong><span>{{ card.title }}</span>
+            <small>Generated on:<br>{{ card.created_label }}</small>
+          </div>
+          <div class="recent-actions">
+            <button type="button" data-act="load">Load</button>
+            <a href="{{ card.png_url }}">PNG</a>
+            <a href="{{ card.pdf_url }}">PDF</a>
+            <button type="button" data-act="delete" class="danger">Delete</button>
+          </div>
+        </article>
+        {% else %}
+        <p class="empty" id="recentEmpty">No cards yet — generate your first card and it will appear here.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="panel form-panel">
+    <div class="panel-head"><h2>⚙ Customize Your Card</h2></div>
+    <form id="cardForm" enctype="multipart/form-data" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="photo_existing" id="photoExisting">
+      <input type="hidden" name="logo_existing" id="logoExisting">
+
+      <div class="grid2">
+        <label>Full Name *<input name="name" required value="{{ defaults.name }}"></label>
+        <label>Job Title<input name="title" value="{{ defaults.title }}"></label>
+        <label class="span2">Company<input name="company" value="{{ defaults.company }}"></label>
+        <label>Phone / WhatsApp<input name="phone" value="{{ defaults.phone }}"></label>
+        <label>Email<input name="email" type="email" value="{{ defaults.email }}"></label>
+        <label>Website<input name="website" value="{{ defaults.website }}"></label>
+        <label>Address<input name="address" value="{{ defaults.address }}"></label>
+        <label>LinkedIn<input name="linkedin" value="{{ defaults.linkedin }}"></label>
+        <label>GitHub<input name="github" value="{{ defaults.github }}"></label>
+        <label>X (Twitter)<input name="twitter" value="{{ defaults.twitter }}"></label>
+        <label>Facebook<input name="facebook" value="{{ defaults.facebook }}" placeholder="facebook.com/yourpage"></label>
+        <label class="span2">Tagline<input name="tagline" value="{{ defaults.tagline }}"></label>
+      </div>
+
+      <h3 class="subhead">Color Theme:</h3>
+      <div class="theme-row" id="themeRow">
+        {% for t in themes %}
+        <button type="button" class="swatch sw-{{ t }}{% if t == defaults.theme %} active{% endif %}" data-theme="{{ t }}" title="{{ t|capitalize }}" aria-label="{{ t }} theme"></button>
+        {% endfor %}
+        <label class="custom-color" title="Custom color">
+          <input type="color" name="custom_color" id="customColor" value="{{ defaults.custom_color }}">
+          <span>Custom</span>
+        </label>
+        <input type="hidden" name="theme" id="themeInput" value="{{ defaults.theme }}">
+      </div>
+
+      <h3 class="subhead">Layout Style:</h3>
+      <div class="layout-row" id="layoutRow">
+        <button type="button" class="layout-btn active" data-layout="classic"><span class="mini mini-classic"></span>Classic</button>
+        <button type="button" class="layout-btn" data-layout="centered"><span class="mini mini-centered"></span>Centered</button>
+        <button type="button" class="layout-btn" data-layout="minimal"><span class="mini mini-minimal"></span>Minimal</button>
+        <input type="hidden" name="layout" id="layoutInput" value="{{ defaults.layout }}">
+      </div>
+
+      <div class="grid2 uploads">
+        <label>Upload Profile Image:
+          <input type="file" name="photo" id="photoInput" accept="image/png,image/jpeg,image/webp">
+        </label>
+        <label>Company Logo (optional):
+          <input type="file" name="logo" id="logoInput" accept="image/png,image/jpeg,image/webp">
+        </label>
+      </div>
+      <p class="hint">PNG / JPG / WEBP, max 5 MB each. No photo? An initials avatar is used automatically.</p>
+
+      <p id="formError" class="error" role="alert" hidden></p>
+      <p id="formOk" class="ok" hidden></p>
+      <button type="submit" id="generateBtn" class="btn btn-generate">✦ Generate Card</button>
+    </form>
+  </section>
+</main>
+
+<footer>Business Card Generator · Built by Shiboshree Roy · Qodora Software Solution Service Ltd., Dhaka, Bangladesh</footer>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
